@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1B4332">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="مُرتِّل">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" type="image/png" href="icon.png">
 <title>مُرتِّل: تحفيظ وتسميع القرآن | م. معاذ الصاوي</title>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -661,6 +668,12 @@ $('again').onclick=()=>{stopMic();reset(0)};
 $('blur').onclick=()=>$('blur').classList.toggle('on',$('page').classList.toggle('blur'));
 $('dclose').onclick=()=>$('dlg').close();
 if(!SR){$('warn').hidden=false;$('mic').disabled=true}
+
+/* تسجيل الـ Service Worker لتشغيل التطبيق (PWA) */
+if('serviceWorker' in navigator){
+ navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+
 (async function init(){
  try{
   suras=await get('/surah');
