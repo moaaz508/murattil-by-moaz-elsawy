@@ -49,6 +49,8 @@ h1{margin:0;font-size:1.5rem;color:var(--acc);line-height:1.2}
 .qitem:hover{background:color-mix(in srgb,var(--gold) 14%,transparent)}
 .qtext{font:1.25rem/1.8 Amiri,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qbadge{font-size:.78rem;color:var(--gold);border:1px solid var(--gold);border-radius:99px;padding:1px 8px;white-space:nowrap}
+.honesty-note{background:color-mix(in srgb,var(--gold) 12%,var(--bg));border:1px solid var(--gold);border-right:4px solid var(--gold);border-radius:12px;padding:12px 14px;margin:10px 0 14px;font-size:.92rem;line-height:1.7}
+.honesty-note strong{color:var(--gold);display:block;font-size:1rem;margin-bottom:2px}
 .lb-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);border-radius:10px}
 .lb-item.me{background:color-mix(in srgb,var(--gold) 18%,transparent);border:1px solid var(--gold);font-weight:700}
 .lb-rank{font-weight:700;color:var(--gold);min-width:34px;text-align:center}
@@ -142,7 +144,11 @@ dialog{background:var(--card);color:var(--ink);border:1px solid var(--gold);bord
    <h2 style="margin:0;font-size:1.25rem;color:var(--acc)">🏆 ترتيب القرّاء اليومي (لايف)</h2>
    <span id="lbDate" class="qbadge"></span>
   </div>
-  <p style="margin:4px 0 12px;font-size:.9rem;color:var(--mut)">يتجدد الترتيب تلقائياً كل يوم. سجّل دخولك بجوجل عشان نقاطك تظهر في الترتيب العالمي! كل كلمة تسمّعها صح = +1 نقطة، وكل سورة تحفظها = +100 نقطة.</p>
+  <p style="margin:4px 0 8px;font-size:.9rem;color:var(--mut)">يتجدد الترتيب تلقائياً كل يوم. سجّل دخولك بجوجل عشان نقاطك تظهر في الترتيب العالمي! كل كلمة تسمّعها صح = +1 نقطة، وكل سورة تحفظها = +100 نقطة.</p>
+  <div class="honesty-note">
+   <strong>⚠️ تذكير بالأمانة: أنت هتغش نفسك ولا هتغش ربنا؟</strong>
+   لو علّمت على سورة إنها «تم الحفظ» وأنت محفظتهاش فعلاً، النقاط دي مش هتنفعك عند ربنا. الترتيب هنا مجرد وسيلة للتشجيع والمنافسة الشريفة، خلي نيتك خالصة لله.
+  </div>
   <div id="lbList"><div style="text-align:center;color:var(--mut)">جارٍ تحميل الترتيب...</div></div>
  </div>
 </section>
@@ -204,7 +210,7 @@ import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChang
 import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, addDoc, getDocs, query, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* 👇 ضع إيميلك الحقيقي هنا عشان تبويب الإدارة يظهرلك أنت بس */
-const ADMIN_EMAIL = "202601176@pua.edu.eg";
+const ADMIN_EMAIL = "ضع_إيميلك_هنا@gmail.com";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDGEJp0ZzHO_nx-ZKgo9du0_CxY9rgLA2w",
@@ -711,6 +717,14 @@ function tracker(){
  }));
 }
 function setStatus(n,v){
+ if(v===2 && status[n]!==2){
+  const ok=confirm('تذكير بالأمانة:\nهل أنت متأكد إنك حافظ السورة دي فعلاً؟\n\n(أنت هتغش نفسك ولا هتغش ربنا؟)');
+  if(!ok){
+   if($('sura').value==n)$('status').value=status[n]||0;
+   tracker();
+   return;
+  }
+ }
  status[n]=v;save('status',status);
  if($('sura').value==n)$('status').value=v;
  tracker();scheduleSync();
