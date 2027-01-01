@@ -90,6 +90,9 @@ progress{width:100%;height:12px;accent-color:var(--gold)}
 .item{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:8px 0}
 dialog{background:var(--card);color:var(--ink);border:1px solid var(--gold);border-radius:16px;max-width:min(560px,92vw);max-height:80vh;padding:20px}
 dialog::backdrop{background:rgba(0,0,0,.45)}
+#duaDlg{text-align:center;max-width:min(440px,92vw);border:2px solid var(--gold);padding:26px 22px}
+#duaDlg h3{margin:0 0 10px;color:var(--acc);font-size:1.3rem}
+#duaDlg p{font:1.35rem/2.1 Amiri,serif;margin:0 0 18px;color:var(--ink)}
 .am{font:1.5rem/2.3 Amiri,serif}
 #warn,#msg{color:var(--bad);font-weight:600;margin-bottom:8px}
 #tas{width:160px;height:160px;border-radius:50%;font-size:2.8rem;display:block;margin:12px auto}
@@ -274,6 +277,13 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   <button id="nameCancel">إلغاء</button>
   <button id="nameSave" class="pri">حفظ الاسم</button>
  </div>
+</dialog>
+
+<!-- نافذة الدعاء للوالدين -->
+<dialog id="duaDlg">
+ <h3>🤍 دعوة لوالديّ حفظهما الله</h3>
+ <p>اللهم احفظ والدي ووالدتي بحفظك، وبارك في عمرهما وأمدهما بالصحة والعافية، واجعل البسمة لا تفارق وجههما، وارزقهما البرّ والسعادة في الدنيا والآخرة، وجازِهما عني خير الجزاء.</p>
+ <button id="duaOk" class="pri" style="min-width:160px;padding:10px 20px">آمين يا رب 🤍</button>
 </dialog>
 
 <script type="module">
@@ -1190,6 +1200,10 @@ if('serviceWorker' in navigator){
 }
 
 (async function init(){
+ if(!sessionStorage.getItem('mrt_dua_shown')){
+  $('duaDlg').showModal();
+  $('duaOk').onclick=()=>{sessionStorage.setItem('mrt_dua_shown','1');$('duaDlg').close()};
+ }
  loadSiteBanner();
  try{
   suras=await get('/surah');
