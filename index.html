@@ -339,6 +339,36 @@ function forms(t){
  return new Set([a,b,c,d,b.replace(/الرحمان/g,'الرحمن'),c.replace(/الربوا/g,'الربا'),a.replace(/هولاء/g,'هاولاء')]);
 }
 
+/* حساب مسافة التشابه (Levenshtein) للتغاضي عن أخطاء المايك البسيطة مثل منهما <-> منها */
+function editDist(a,b){
+ if(a===b)return 0;
+ const m=a.length,n=b.length;
+ if(!m)return n;if(!n)return m;
+ const dp=Array.from({length:m+1},(_,i)=>[i]);
+ for(let j=0;j<=n;j++)dp[0][j]=j;
+ for(let i=1;i<=m;i++){
+  for(let j=1;j<=n;j++){
+   const cost=a[i-1]===b[j-1]?0:1;
+   dp[i][j]=Math.min(dp[i-1][j]+1, dp[i][j-1]+1, dp[i-1][j-1]+cost);
+  }
+ }
+ return dp[m][n];
+}
+
+function isMatch(wordObj, spoken){
+ const s=clean(spoken);
+ if(!s)return false;
+ if(wordObj.f.has(s))return true;
+ for(const target of wordObj.f){
+  if(!target)continue;
+  const maxLen=Math.max(target.length, s.length);
+  const d=editDist(target, s);
+  if(maxLen>=4 && d<=1)return true;
+  if(maxLen>=7 && d<=2)return true;
+ }
+ return false;
+}
+
 const MUQATTAAT = {
   'الم': ['الف لام ميم', 'الف لاميم', 'ا ل م'],
   'المص': ['الف لام ميم صاد', 'ا ل م ص'],
@@ -476,14 +506,27 @@ function skipOneWord(){
  $('heard').textContent='تم تخطي الكلمة. أكمل القراءة…';
 }
 
+function markOk(w){
+ w.ok=true;w.bad=false;
+ w.el.classList.remove('bad','skip');w.el.classList.add('ok');
+ curIdx++;highlightCurrent();addDailyWord();stats();
+}
+
 function checkWord(spoken){
  if(curIdx>=words.length)return false;
  const s=clean(spoken);if(!s)return true;
  const w=words[curIdx];
- if(w.f.has(s)){
-  w.ok=true;w.bad=false;
-  w.el.classList.remove('bad','skip');w.el.classList.add('ok');
-  curIdx++;highlightCurrent();addDailyWord();stats();
+ /* 1. مطابقة ذكية (تقبل فروق المايك البسيطة) */
+ if(isMatch(w, s)){
+  markOk(w);
+  return true;
+ }
+ /* 2. Lookahead: لو المايك فوّت الكلمة دي وسمع الكلمة اللي بعدها صح، اتخطاها تلقائي وكمل */
+ if(curIdx+1 < words.length && isMatch(words[curIdx+1], s)){
+  w.el.classList.remove('bad','cur');
+  w.el.classList.add('skip');
+  curIdx++;
+  markOk(words[curIdx]);
   return true;
  }
  w.bad=true;w.el.classList.add('bad');errors++;stats();
@@ -521,9 +564,7 @@ function startMic(){
      if(variants){
       const match = variants.find(v => spokenText.includes(clean(v)));
       if(match){
-       curWord.ok=true; curWord.bad=false;
-       curWord.el.classList.remove('bad','skip'); curWord.el.classList.add('ok');
-       curIdx++; highlightCurrent(); addDailyWord(); stats();
+       markOk(curWord);
        spokenText = spokenText.replace(clean(match), '').trim();
       }
      }
@@ -531,9 +572,8 @@ function startMic(){
     const ws=spokenText.split(/\s+/).filter(Boolean);
     for(let j=0; j<ws.length; j++){
      const w = words[curIdx];
-     /* حل مشكلة الكلمات المتصلة في الرسم العثماني مثل (يا أيها -> يايها، يا بني -> يبني) */
-     if(w && j+1 < ws.length && w.f.has(ws[j]+ws[j+1])){
-      checkWord(ws[j]+ws[j+1]);
+     if(w && j+1 < ws.length && isMatch(w, ws[j]+ws[j+1])){
+      markOk(w);
       j++;
       continue;
      }
@@ -677,7 +717,6 @@ $('blur').onclick=()=>$('blur').classList.toggle('on',$('page').classList.toggle
 $('dclose').onclick=()=>$('dlg').close();
 if(!SR){$('warn').hidden=false;$('mic').disabled=true}
 
-/* تسجيل الـ Service Worker لتشغيل التطبيق (PWA) */
 if('serviceWorker' in navigator){
  navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
