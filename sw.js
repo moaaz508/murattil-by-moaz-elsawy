@@ -1,4 +1,4 @@
-const CACHE = 'murattil-v6';
+const CACHE = 'murattil-v7';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', e => {
