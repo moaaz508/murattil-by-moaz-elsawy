@@ -134,7 +134,7 @@ dialog{background:var(--card);color:var(--ink);border:1px solid var(--gold);bord
    <option value="ar.husary">الحصري</option>
    <option value="ar.minshawi">المنشاوي</option>
    <option value="ar.alafasy">العفاسي</option>
-   <option value="hudhaify">علي الحذيفي</option>
+   <option value="ar.hudhaify">علي الحذيفي</option>
    <option value="yasser_dossari">ياسر الدوسري (المفضل لقلب معاذ ❤️)</option>
   </select>
   <select id="status" aria-label="حالة الحفظ"></select>
@@ -264,6 +264,10 @@ import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChang
 import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, addDoc, getDocs, query, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const ADMIN_EMAIL = "202601176@pua.edu.eg";
+
+const CUSTOM_AUDIO = {
+  yasser_dossari: 'Yasser_Ad-Dussary_128kbps'
+};
 
 const firebaseConfig = {
   apiKey: "AIzaSyDGEJp0ZzHO_nx-ZKgo9du0_CxY9rgLA2w",
@@ -731,9 +735,9 @@ async function openSura(n){
  $('q').value='';$('qClear').hidden=true;$('qRes').hidden=true;
  $('page').textContent='جارٍ التحميل…';$('msg').textContent='';ayahs=[];words=[];
  const rec=$('reciter').value;
- const isDossari=rec==='yasser_dossari';
+ const customFolder=CUSTOM_AUDIO[rec];
  try{
-  const [text,taf,aud]=await get(`/surah/${n}/editions/quran-uthmani,ar.muyassar,${isDossari?'ar.alafasy':rec}`);
+  const [text,taf,aud]=await get(`/surah/${n}/editions/quran-uthmani,ar.muyassar,${customFolder?'ar.alafasy':rec}`);
   if(id!==loadId)return;
   $('page').textContent='';
   ayahs=text.ayahs.map((a,i)=>{
@@ -754,7 +758,7 @@ async function openSura(n){
     clean:clean(rawText),
     altClean:clean(rawText.replace(/و\u0670/g,'ا').replace(/و\u064E?\u0670/g,'ا').replace(/و(?=[ةه])/g,'ا')),
     tafsir:taf.ayahs[i].text,
-    audio:isDossari?`https://everyayah.com/data/Yasser_Ad-Dussary_128kbps/${pad3(n)}${pad3(a.numberInSurah)}.mp3`:aud.ayahs[i].audio
+    audio:customFolder?`https://everyayah.com/data/${customFolder}/${pad3(n)}${pad3(a.numberInSurah)}.mp3`:aud.ayahs[i].audio
    };
   });
   reset(0);
