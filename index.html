@@ -335,7 +335,8 @@ function forms(t){
  const a=clean(t);
  const b=clean((t||'').replace(/\u0670/g,''));
  const c=clean((t||'').replace(/و\u0670/g,'ا').replace(/و\u064E?\u0670/g,'ا').replace(/و(?=[ةه])/g,'ا'));
- return new Set([a,b,c,b.replace(/الرحمان/g,'الرحمن'),c.replace(/الربوا/g,'الربا')]);
+ const d=a.replace(/^ي(?!ا)/,'يا').replace(/^وي(?!ا)/,'ويا');
+ return new Set([a,b,c,d,b.replace(/الرحمان/g,'الرحمن'),c.replace(/الربوا/g,'الربا'),a.replace(/هولاء/g,'هاولاء')]);
 }
 
 const MUQATTAAT = {
@@ -528,8 +529,15 @@ function startMic(){
      }
     }
     const ws=spokenText.split(/\s+/).filter(Boolean);
-    for(const token of ws){
-     if(!checkWord(token)) break;
+    for(let j=0; j<ws.length; j++){
+     const w = words[curIdx];
+     /* حل مشكلة الكلمات المتصلة في الرسم العثماني مثل (يا أيها -> يايها، يا بني -> يبني) */
+     if(w && j+1 < ws.length && w.f.has(ws[j]+ws[j+1])){
+      checkWord(ws[j]+ws[j+1]);
+      j++;
+      continue;
+     }
+     if(!checkWord(ws[j])) break;
     }
    }
   }
