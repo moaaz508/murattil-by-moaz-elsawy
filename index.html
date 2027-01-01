@@ -74,10 +74,11 @@ h1{margin:0;font-size:1.5rem;color:var(--acc);line-height:1.2}
 .adm-user{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--line);padding:10px 0}
 .adm-user:last-child{border-bottom:none}
 .fb-btn{position:fixed;inset-inline-start:14px;bottom:145px;z-index:40;background:var(--acc);color:var(--bg);border:1px solid var(--gold);border-radius:99px;padding:8px 14px;font-size:.88rem;font-weight:700;box-shadow:0 4px 16px rgba(0,0,0,.18)}
-.fb-box{position:fixed;inset-inline-start:14px;bottom:195px;z-index:41;width:min(320px,92vw);background:var(--card);border:2px solid var(--gold);border-radius:16px;padding:14px;box-shadow:0 8px 30px rgba(0,0,0,.22)}
+.fb-box{position:fixed;inset-inline-start:14px;bottom:195px;z-index:41;width:min(330px,92vw);background:var(--card);border:2px solid var(--gold);border-radius:16px;padding:14px;box-shadow:0 8px 30px rgba(0,0,0,.22)}
 .fb-box h3{margin:0 0 6px;font-size:1rem;color:var(--acc)}
 .fb-box p{margin:0 0 10px;font-size:.83rem;color:var(--mut)}
-.fb-box input{width:100%;margin-bottom:10px;background:var(--bg);font-size:.9rem}
+.fb-box input,.fb-box textarea{width:100%;margin-bottom:10px;background:var(--bg);font-size:.9rem}
+.fb-box textarea{min-height:74px;resize:vertical}
 .voice-row{display:flex;align-items:center;gap:6px;margin-bottom:10px;flex-wrap:wrap}
 .rec-on{background:var(--bad)!important;border-color:var(--bad)!important;color:#fff!important;animation:pulse 1.2s infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.65}}
@@ -88,6 +89,7 @@ h1{margin:0;font-size:1.5rem;color:var(--acc);line-height:1.2}
 progress{width:100%;height:12px;accent-color:var(--gold)}
 .item{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:8px 0}
 dialog{background:var(--card);color:var(--ink);border:1px solid var(--gold);border-radius:16px;max-width:min(560px,92vw);max-height:80vh;padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.45)}
 .am{font:1.5rem/2.3 Amiri,serif}
 #warn,#msg{color:var(--bad);font-weight:600;margin-bottom:8px}
 #tas{width:160px;height:160px;border-radius:50%;font-size:2.8rem;display:block;margin:12px auto}
@@ -112,6 +114,7 @@ dialog{background:var(--card);color:var(--ink);border:1px solid var(--gold);bord
    <div id="userBox" class="user-pill" hidden>
     <img id="userImg" alt="">
     <span id="userName"></span>
+    <button id="editNameBtn" title="تغيير الاسم" style="padding:2px 6px;font-size:.75rem;border-radius:99px;border-color:var(--gold)">✏️</button>
     <button id="btnLogout" style="padding:2px 8px;font-size:.75rem;border-radius:99px">خروج</button>
    </div>
   </div>
@@ -186,8 +189,8 @@ dialog{background:var(--card);color:var(--ink);border:1px solid var(--gold);bord
  <div class="adm-stats">
   <div class="stat-card"><div class="n" id="stUsers">0</div><div class="l">المستخدمين</div></div>
   <div class="stat-card"><div class="n" id="stSuras">0</div><div class="l">إجمالي السور المحفوظة</div></div>
-  <div class="stat-card"><div class="n" id="stFbAll">0</div><div class="l">كل الفويس نوتس</div></div>
-  <div class="stat-card"><div class="n" id="stFbNew" style="color:var(--gold)">0</div><div class="l">فويس جديد (غير مراجَع)</div></div>
+  <div class="stat-card"><div class="n" id="stFbAll">0</div><div class="l">كل الرسائل والفويس</div></div>
+  <div class="stat-card"><div class="n" id="stFbNew" style="color:var(--gold)">0</div><div class="l">جديد (غير مراجَع)</div></div>
  </div>
 
  <div class="box">
@@ -213,8 +216,8 @@ dialog{background:var(--card);color:var(--ink);border:1px solid var(--gold);bord
 
  <div class="box">
   <div class="row" style="justify-content:space-between;margin-bottom:8px">
-   <h2 style="margin:0;font-size:1.15rem;color:var(--acc)">🎙️ رسائل وفويس نوت المستخدمين</h2>
-   <select id="admFbFilter" aria-label="تصفية الفويس نوتس" style="font-size:.85rem">
+   <h2 style="margin:0;font-size:1.15rem;color:var(--acc)">💬 رسائل وفويس نوت المستخدمين</h2>
+   <select id="admFbFilter" aria-label="تصفية الرسائل" style="font-size:.85rem">
     <option value="all">الكل</option>
     <option value="new">الجديد فقط</option>
     <option value="reviewed">تمت المراجعة</option>
@@ -227,20 +230,21 @@ dialog{background:var(--card);color:var(--ink);border:1px solid var(--gold);bord
 <div class="sig">صُنع بحب وإتقان بواسطة <strong>م. معاذ الصاوي</strong> © 2027</div>
 </main>
 
-<!-- صندوق الإبلاغ عن مشكلة (فويس نوت فقط) -->
-<button id="fbToggle" class="fb-btn">🎙️ إبلاغ عن مشكلة</button>
+<!-- صندوق الإبلاغ عن مشكلة (كتابة أو فويس نوت) -->
+<button id="fbToggle" class="fb-btn">💬 إبلاغ عن مشكلة</button>
 <div id="fbPanel" class="fb-box" hidden>
  <h3>واجهتك مشكلة أو عندك اقتراح؟</h3>
- <p>سجّل فويس نوت (لحد 60 ثانية) وهيوصل لـ م. معاذ مباشرةً.</p>
+ <p>اكتب رسالتك أو سجّل فويس نوت (لحد 60 ثانية) وهيوصل لـ م. معاذ مباشرةً.</p>
  <input id="fbName" placeholder="اسمك (اختياري)">
+ <textarea id="fbText" placeholder="اكتب رسالتك أو المشكلة هنا..."></textarea>
  <div class="voice-row">
-  <button id="fbRec" type="button" style="flex:1;font-size:.9rem;padding:10px">🎙️ ابدأ تسجيل الفويس</button>
+  <button id="fbRec" type="button" style="flex:1;font-size:.9rem;padding:8px">🎙️ أو سجّل فويس نوت</button>
   <span id="fbTimer" style="font-size:.85rem;color:var(--mut)" hidden>00:00</span>
   <button id="fbDelAudio" type="button" title="حذف التسجيل" style="padding:8px 10px" hidden>🗑️</button>
  </div>
  <audio id="fbAudioPrev" controls hidden></audio>
  <div class="row" style="margin:0">
-  <button id="fbSend" class="pri" style="flex:1">إرسال الفويس</button>
+  <button id="fbSend" class="pri" style="flex:1">إرسال</button>
   <button id="fbClose">إغلاق</button>
  </div>
  <div id="fbStatus" style="font-size:.82rem;margin-top:6px;color:var(--ok)"></div>
@@ -256,7 +260,21 @@ dialog{background:var(--card);color:var(--ink);border:1px solid var(--gold);bord
  </div>
  <div class="row" id="stats"></div>
 </div>
+
+<!-- نافذة التفسير -->
 <dialog id="dlg"><div id="dbody"></div><div class="row"><button id="dplay">استمع</button><button id="dfrom">سمّع من هنا</button><button id="dclose">إغلاق</button></div></dialog>
+
+<!-- نافذة اختيار / تعديل الاسم -->
+<dialog id="nameDlg">
+ <h3 style="margin:0 0 6px;color:var(--acc)">الاسم الذي سيظهر في مُرتِّل</h3>
+ <p style="margin:0 0 12px;font-size:.88rem;color:var(--mut)">اكتب اسمك اللي تحب يظهر بيه في حسابك وفي لوحة الشرف والرسائل (وتقدر تغيره في أي وقت).</p>
+ <input id="nameInput" placeholder="مثلاً: معاذ الصاوي" maxlength="32" style="width:100%;margin-bottom:10px;background:var(--bg)">
+ <div id="nameErr" style="color:var(--bad);font-size:.84rem;margin-bottom:8px"></div>
+ <div class="row" style="margin:0;justify-content:flex-end">
+  <button id="nameCancel">إلغاء</button>
+  <button id="nameSave" class="pri">حفظ الاسم</button>
+ </div>
+</dialog>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -304,9 +322,41 @@ const weekKey=()=>{
 };
 
 let suras=[],ayahs=[],words=[],curIdx=0,errors=0,status=load('status',{}),loadId=0;
-let currentUser=null, syncTimer=null, admFeedbackCache=[];
+let currentUser=null, customName=load('custom_name',''), syncTimer=null, admFeedbackCache=[];
 
 const isAdmin = () => currentUser && currentUser.email && currentUser.email.toLowerCase() === ADMIN_EMAIL.trim().toLowerCase();
+const getDisplayName = () => (customName || '').trim() || currentUser?.displayName || 'قارئ';
+
+function updateNameUI(){
+ const nm=getDisplayName();
+ $('userName').textContent=nm;
+ $('fbName').value=nm;
+}
+
+function openNameModal(force=false){
+ $('nameInput').value=(customName||'').trim() || currentUser?.displayName || '';
+ $('nameErr').textContent='';
+ $('nameCancel').hidden=force;
+ $('nameDlg').showModal();
+ setTimeout(()=>$('nameInput').focus(),50);
+}
+
+$('editNameBtn').onclick=()=>openNameModal(false);
+$('nameCancel').onclick=()=>$('nameDlg').close();
+$('nameSave').onclick=async()=>{
+ const val=$('nameInput').value.trim();
+ if(val.length<2){
+  $('nameErr').textContent='اكتب اسم من حرفين على الأقل.';
+  return;
+ }
+ customName=val;
+ save('custom_name',customName);
+ updateNameUI();
+ $('nameDlg').close();
+ await syncUserToCloud();
+ if(!$('board').hidden)renderLeaderboard();
+ if(!$('admin').hidden && isAdmin())loadAdminUsers();
+};
 
 /* تحميل الإعلان العام */
 async function loadSiteBanner(){
@@ -368,7 +418,8 @@ async function syncUserToCloud(){
   const pts=calcMyPoints();
   await setDoc(doc(db,'users',currentUser.uid),{
    uid: currentUser.uid,
-   name: currentUser.displayName || 'قارئ',
+   name: getDisplayName(),
+   customNameSet: !!customName.trim(),
    photo: currentUser.photoURL || '',
    week: weekKey(),
    wordsWeek: pts.wordsWeek,
@@ -393,13 +444,17 @@ onAuthStateChanged(auth, async user=>{
  if(user){
   $('btnLogin').hidden=true;
   $('userBox').hidden=false;
-  $('userName').textContent=(user.displayName||'مستخدم').split(' ')[0];
   $('userImg').src=user.photoURL||'';
-  $('fbName').value=user.displayName||'';
+  let hasCustomName=!!customName.trim();
   try{
    const snap=await getDoc(doc(db,'users',user.uid));
    if(snap.exists()){
     const data=snap.data();
+    if(data.customNameSet && data.name){
+     customName=data.name;
+     save('custom_name',customName);
+     hasCustomName=true;
+    }
     if(data.status && Object.keys(data.status).length){
      status={...status, ...data.status};
      save('status',status);
@@ -410,8 +465,13 @@ onAuthStateChanged(auth, async user=>{
      save('weekly_pts',{week:weekKey(),words:data.wordsWeek});
     }
    }
+   updateNameUI();
    await syncUserToCloud();
-  }catch(e){console.warn(e)}
+   if(!hasCustomName) openNameModal(true);
+  }catch(e){
+   updateNameUI();
+   console.warn(e);
+  }
  }else{
   $('btnLogin').hidden=false;
   $('userBox').hidden=true;
@@ -519,12 +579,13 @@ function renderAdminFeedback(){
   }
   head.append(info);
   card.append(head);
+  if(d.text){
+   const p=document.createElement('p'); p.style.margin='4px 0 6px'; p.textContent=d.text;
+   card.append(p);
+  }
   if(d.audioBase64){
    const au=document.createElement('audio'); au.controls=true; au.src=d.audioBase64;
    card.append(au);
-  }else if(d.text){
-   const p=document.createElement('p'); p.style.margin='4px 0 0'; p.textContent=d.text;
-   card.append(p);
   }
   const acts=document.createElement('div'); acts.className='adm-actions';
   const bRev=document.createElement('button');
@@ -568,7 +629,7 @@ function updateFbCounters(){
 
 async function loadAdminFeedback(){
  if(!isAdmin())return;
- $('admList').innerHTML='<div style="text-align:center;color:var(--mut)">جارٍ تحميل الفويس نوتس...</div>';
+ $('admList').innerHTML='<div style="text-align:center;color:var(--mut)">جارٍ تحميل الرسائل...</div>';
  try{
   const snap=await getDocs(query(collection(db,'feedback'), orderBy('createdAt','desc'), limit(50)));
   admFeedbackCache=[];
@@ -978,7 +1039,7 @@ async function azkar(){
  }));
 }
 
-/* صندوق الإبلاغ عن مشكلة — فويس نوت فقط */
+/* صندوق الإبلاغ عن مشكلة — كتابة أو فويس نوت */
 let fbRecorder=null, fbChunks=[], fbStream=null, fbAudioBase64=null, fbSec=0, fbTimerId=null;
 
 function clearFbAudio(){
@@ -988,7 +1049,7 @@ function clearFbAudio(){
  $('fbAudioPrev').hidden=true;
  $('fbDelAudio').hidden=true;
  $('fbTimer').hidden=true;
- $('fbRec').textContent='🎙️ ابدأ تسجيل الفويس';
+ $('fbRec').textContent='🎙️ أو سجّل فويس نوت';
  $('fbRec').classList.remove('rec-on');
 }
 
@@ -1060,25 +1121,28 @@ $('fbClose').onclick=()=>{stopFbRecording();$('fbPanel').hidden=true};
 
 $('fbSend').onclick=async()=>{
  if(fbRecorder && fbRecorder.state==='recording')stopFbRecording();
- const name=$('fbName').value.trim()||(currentUser?.displayName)||'مستخدم';
- if(!fbAudioBase64){
+ const name=$('fbName').value.trim()||getDisplayName();
+ const text=$('fbText').value.trim();
+ if(!text && !fbAudioBase64){
   $('fbStatus').style.color='var(--bad)';
-  $('fbStatus').textContent='سجّل فويس نوت أولاً قبل الإرسال.';
+  $('fbStatus').textContent='اكتب رسالتك أو سجّل فويس نوت قبل الإرسال.';
   return;
  }
  $('fbSend').disabled=true;
  try{
   await addDoc(collection(db,'feedback'),{
    name,
+   text: text || null,
    uid: currentUser?.uid||null,
    email: currentUser?.email||null,
-   audioBase64: fbAudioBase64,
-   durationSec: fbSec,
+   audioBase64: fbAudioBase64 || null,
+   durationSec: fbAudioBase64 ? fbSec : 0,
    reviewed: false,
    createdAt: serverTimestamp()
   });
   $('fbStatus').style.color='var(--ok)';
-  $('fbStatus').textContent='وصل الفويس نوت لـ م. معاذ بنجاح ✓';
+  $('fbStatus').textContent='وصلت رسالتك لـ م. معاذ بنجاح ✓';
+  $('fbText').value='';
   clearFbAudio();
  }catch{
   $('fbStatus').style.color='var(--bad)';
