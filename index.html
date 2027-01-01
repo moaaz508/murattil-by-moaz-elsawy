@@ -146,10 +146,10 @@ dialog{background:var(--card);color:var(--ink);border:1px solid var(--gold);bord
 <section id="board" hidden>
  <div class="box">
   <div class="row" style="justify-content:space-between;margin-bottom:4px">
-   <h2 style="margin:0;font-size:1.25rem;color:var(--acc)">🏆 ترتيب القرّاء اليومي (لايف)</h2>
+   <h2 style="margin:0;font-size:1.25rem;color:var(--acc)">🏆 ترتيب القرّاء الأسبوعي (لايف)</h2>
    <span id="lbDate" class="qbadge"></span>
   </div>
-  <p style="margin:4px 0 8px;font-size:.9rem;color:var(--mut)">يتجدد الترتيب تلقائياً كل يوم. سجّل دخولك بجوجل عشان نقاطك تظهر في الترتيب العالمي! كل كلمة تسمّعها صح = +1 نقطة، وكل سورة تحفظها = +100 نقطة.</p>
+  <p style="margin:4px 0 8px;font-size:.9rem;color:var(--mut)">يتجدد الترتيب تلقائياً كل أسبوع (بداية كل سبت). سجّل دخولك بجوجل عشان نقاطك تظهر في الترتيب العالمي! كل كلمة تسمّعها صح = +1 نقطة، وكل سورة تحفظها = +100 نقطة.</p>
   <div class="honesty-note">
    <strong>⚠️ تذكير بالأمانة: أنت هتغش نفسك ولا هتغش ربنا؟</strong>
    لو علّمت على سورة إنها «تم الحفظ» وأنت محفظتهاش فعلاً، النقاط دي مش هتنفعك عند ربنا. الترتيب هنا مجرد وسيلة للتشجيع والمنافسة الشريفة، خلي نيتك خالصة لله.
@@ -236,8 +236,19 @@ const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('mrt_'+k))??d}catc
 const save=(k,v)=>{try{localStorage.setItem('mrt_'+k,JSON.stringify(v))}catch{}};
 const get=async p=>{const r=await fetch(API+p);if(!r.ok)throw Error(r.status);return (await r.json()).data};
 const STATES=['لم يبدأ','جاري الحفظ','تم الحفظ'];
-const todayKey=()=>new Date().toISOString().slice(0,10);
 const pad3=x=>String(x).padStart(3,'0');
+
+/* حساب بداية الأسبوع (السبت) */
+function getWeekStart(d=new Date()){
+ const dt=new Date(d.getFullYear(), d.getMonth(), d.getDate());
+ const diff=(dt.getDay()+1)%7; // السبت = 0
+ dt.setDate(dt.getDate()-diff);
+ return dt;
+}
+const weekKey=()=>{
+ const ws=getWeekStart();
+ return `${ws.getFullYear()}-${String(ws.getMonth()+1).padStart(2,'0')}-${String(ws.getDate()).padStart(2,'0')}`;
+};
 
 let suras=[],ayahs=[],words=[],curIdx=0,errors=0,status=load('status',{}),loadId=0;
 let currentUser=null, syncTimer=null;
@@ -245,10 +256,10 @@ let currentUser=null, syncTimer=null;
 const isAdmin = () => currentUser && currentUser.email && currentUser.email.toLowerCase() === ADMIN_EMAIL.trim().toLowerCase();
 
 function calcMyPoints(){
- const d=load('daily_pts',{date:todayKey(),words:0});
- const w=(d.date===todayKey())?d.words:0;
+ const d=load('weekly_pts',{week:weekKey(),words:0});
+ const w=(d.week===weekKey())?d.words:0;
  const doneSuras=Object.values(status).filter(v=>v==2).length;
- return { wordsToday:w, doneSuras, totalPts: w + doneSuras*100 };
+ return { wordsWeek:w, doneSuras, totalPts: w + doneSuras*100 };
 }
 
 function scheduleSync(){
@@ -265,8 +276,8 @@ async function syncUserToCloud(){
    uid: currentUser.uid,
    name: currentUser.displayName || 'قارئ',
    photo: currentUser.photoURL || '',
-   date: todayKey(),
-   wordsToday: pts.wordsToday,
+   week: weekKey(),
+   wordsWeek: pts.wordsWeek,
    doneSuras: pts.doneSuras,
    totalPts: pts.totalPts,
    status: status,
@@ -304,8 +315,8 @@ onAuthStateChanged(auth, async user=>{
      if(suras.length)tracker();
      if($('sura').value)$('status').value=status[+$('sura').value]||0;
     }
-    if(data.date===todayKey() && data.wordsToday>getTodayWords().words){
-     save('daily_pts',{date:todayKey(),words:data.wordsToday});
+    if(data.week===weekKey() && (data.wordsWeek||0)>getWeekWords().words){
+     save('weekly_pts',{week:weekKey(),words:data.wordsWeek});
     }
    }
    await syncUserToCloud();
@@ -369,19 +380,20 @@ async function loadAdminFeedback(){
 }
 $('admRefresh').onclick=loadAdminFeedback;
 
-function getTodayWords(){
- const d=load('daily_pts',{date:todayKey(),words:0});
- if(d.date!==todayKey())return{date:todayKey(),words:0};
+function getWeekWords(){
+ const d=load('weekly_pts',{week:weekKey(),words:0});
+ if(d.week!==weekKey())return{week:weekKey(),words:0};
  return d;
 }
-function addDailyWord(){
- const d=getTodayWords();
+function addWeeklyWord(){
+ const d=getWeekWords();
  d.words++;
- save('daily_pts',d);
+ save('weekly_pts',d);
  scheduleSync();
 }
 async function renderLeaderboard(){
- $('lbDate').textContent=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
+ const ws=getWeekStart();
+ $('lbDate').textContent='أسبوع '+ws.toLocaleDateString('ar-EG',{day:'numeric',month:'long'});
  $('lbList').innerHTML='<div style="text-align:center;color:var(--mut)">جارٍ تحميل الترتيب...</div>';
  try{
   const q=query(collection(db,'users'), orderBy('totalPts','desc'), limit(20));
@@ -389,7 +401,7 @@ async function renderLeaderboard(){
   const rows=[];
   snap.forEach(docSnap=>{
    const d=docSnap.data();
-   const w=(d.date===todayKey())?(d.wordsToday||0):0;
+   const w=(d.week===weekKey())?(d.wordsWeek||0):0;
    const pts=w + (d.doneSuras||0)*100;
    rows.push({uid:d.uid, name:d.name||'قارئ', photo:d.photo||'', pts, me:currentUser&&d.uid===currentUser.uid});
   });
@@ -608,7 +620,7 @@ function skipOneWord(){
 function markOk(w){
  w.ok=true;w.bad=false;
  w.el.classList.remove('bad','skip');w.el.classList.add('ok');
- curIdx++;highlightCurrent();addDailyWord();stats();
+ curIdx++;highlightCurrent();addWeeklyWord();stats();
 }
 
 function checkWord(spoken){
