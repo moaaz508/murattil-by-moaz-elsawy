@@ -23,6 +23,7 @@ button,select,input,textarea{font:inherit;color:inherit;background:var(--card);b
 button,select{cursor:pointer}
 button:hover,input:focus,textarea:focus{border-color:var(--gold);outline:none}
 .on,.pri{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:700}
+.danger{background:var(--bad);border-color:var(--bad);color:#fff}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
 .brand{margin-inline-end:auto}
 h1{margin:0;font-size:1.5rem;color:var(--acc);line-height:1.2}
@@ -30,6 +31,7 @@ h1{margin:0;font-size:1.5rem;color:var(--acc);line-height:1.2}
 .user-pill{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--gold);border-radius:99px;padding:3px 10px 3px 4px;font-size:.85rem}
 .user-pill img{width:26px;height:26px;border-radius:50%;object-fit:cover}
 .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:12px}
+.site-banner{background:color-mix(in srgb,var(--gold) 16%,var(--card));border:1px solid var(--gold);border-right:4px solid var(--gold);border-radius:12px;padding:10px 14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.94rem;font-weight:600}
 #page{border:2px solid var(--gold);font:2.1rem/2.6 Amiri,serif;text-align:justify;padding:22px;background:var(--bg)}
 .w{cursor:pointer;border-radius:8px;padding:0 3px;transition:all .2s}
 .ok{color:var(--ok);font-weight:700}
@@ -57,10 +59,20 @@ h1{margin:0;font-size:1.5rem;color:var(--acc);line-height:1.2}
 .lb-name{flex:1;display:flex;align-items:center;gap:8px}
 .lb-name img{width:28px;height:28px;border-radius:50%;object-fit:cover}
 .lb-pts{font-weight:700;color:var(--acc)}
+.adm-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}
+.stat-card{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.stat-card .n{font-size:1.55rem;font-weight:700;color:var(--acc);line-height:1.2}
+.stat-card .l{font-size:.82rem;color:var(--mut)}
 .adm-card{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--bg)}
+.adm-card.reviewed{opacity:.78;border-style:dashed}
 .adm-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:.88rem;margin-bottom:8px}
 .adm-head strong{color:var(--acc)}
 .adm-card audio{width:100%;height:36px;margin-top:4px}
+.adm-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.adm-actions button,.adm-actions a{font-size:.8rem;padding:4px 10px;border-radius:8px;text-decoration:none}
+.adm-actions a{background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.adm-user{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--line);padding:10px 0}
+.adm-user:last-child{border-bottom:none}
 .fb-btn{position:fixed;inset-inline-start:14px;bottom:145px;z-index:40;background:var(--acc);color:var(--bg);border:1px solid var(--gold);border-radius:99px;padding:8px 14px;font-size:.88rem;font-weight:700;box-shadow:0 4px 16px rgba(0,0,0,.18)}
 .fb-box{position:fixed;inset-inline-start:14px;bottom:195px;z-index:41;width:min(320px,92vw);background:var(--card);border:2px solid var(--gold);border-radius:16px;padding:14px;box-shadow:0 8px 30px rgba(0,0,0,.22)}
 .fb-box h3{margin:0 0 6px;font-size:1rem;color:var(--acc)}
@@ -86,6 +98,10 @@ dialog{background:var(--card);color:var(--ink);border:1px solid var(--gold);bord
 </head>
 <body>
 <header>
+ <div id="siteBanner" class="site-banner" hidden>
+  <span id="siteBannerText"></span>
+  <button id="siteBannerClose" title="إخفاء" style="border:none;background:none;padding:0 6px;font-size:1.1rem">×</button>
+ </div>
  <div class="row">
   <div class="brand">
    <h1>مُرتِّل</h1>
@@ -164,12 +180,44 @@ dialog{background:var(--card);color:var(--ink);border:1px solid var(--gold);bord
  <div id="zk"></div>
 </section>
 
-<!-- تبويب الأدمن السري (يظهر فقط لإيميلك) -->
+<!-- لوحة تحكم الأدمن الكاملة -->
 <section id="admin" hidden>
+ <div class="adm-stats">
+  <div class="stat-card"><div class="n" id="stUsers">0</div><div class="l">المستخدمين</div></div>
+  <div class="stat-card"><div class="n" id="stSuras">0</div><div class="l">إجمالي السور المحفوظة</div></div>
+  <div class="stat-card"><div class="n" id="stFbAll">0</div><div class="l">كل الفويس نوتس</div></div>
+  <div class="stat-card"><div class="n" id="stFbNew" style="color:var(--gold)">0</div><div class="l">فويس جديد (غير مراجَع)</div></div>
+ </div>
+
+ <div class="box">
+  <h2 style="margin:0 0 8px;font-size:1.15rem;color:var(--acc)">📢 إعلان عام للمستخدمين</h2>
+  <div class="row" style="margin-bottom:6px">
+   <input id="admBannerInput" placeholder="اكتب إعلان أو دعاء أو خبر تحديث..." style="flex:1;min-width:200px">
+   <button id="admBannerSave" class="pri">نشر الإعلان</button>
+   <button id="admBannerClear">إخفاء الإعلان</button>
+  </div>
+  <div id="admBannerStatus" style="font-size:.82rem;color:var(--ok)"></div>
+ </div>
+
  <div class="box">
   <div class="row" style="justify-content:space-between;margin-bottom:8px">
-   <h2 style="margin:0;font-size:1.25rem;color:var(--acc)">🛡️ رسائل وفويس نوت المستخدمين</h2>
-   <button id="admRefresh" type="button" style="font-size:.85rem">🔄 تحديث</button>
+   <h2 style="margin:0;font-size:1.15rem;color:var(--acc)">👥 إدارة المستخدمين ولوحة الشرف</h2>
+   <div class="row" style="margin:0">
+    <button id="admResetWeek" class="danger" style="font-size:.82rem">🔄 تصفير نقاط الأسبوع للكل</button>
+    <button id="admRefresh" type="button" style="font-size:.82rem">تحديث الكل</button>
+   </div>
+  </div>
+  <div id="admUsers"><div style="text-align:center;color:var(--mut)">جارٍ التحميل...</div></div>
+ </div>
+
+ <div class="box">
+  <div class="row" style="justify-content:space-between;margin-bottom:8px">
+   <h2 style="margin:0;font-size:1.15rem;color:var(--acc)">🎙️ رسائل وفويس نوت المستخدمين</h2>
+   <select id="admFbFilter" aria-label="تصفية الفويس نوتس" style="font-size:.85rem">
+    <option value="all">الكل</option>
+    <option value="new">الجديد فقط</option>
+    <option value="reviewed">تمت المراجعة</option>
+   </select>
   </div>
   <div id="admList"><div style="text-align:center;color:var(--mut)">جارٍ التحميل...</div></div>
  </div>
@@ -212,7 +260,7 @@ dialog{background:var(--card);color:var(--ink);border:1px solid var(--gold);bord
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, addDoc, getDocs, query, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, addDoc, getDocs, query, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const ADMIN_EMAIL = "202601176@pua.edu.eg";
 
@@ -241,7 +289,7 @@ const pad3=x=>String(x).padStart(3,'0');
 /* حساب بداية الأسبوع (السبت) */
 function getWeekStart(d=new Date()){
  const dt=new Date(d.getFullYear(), d.getMonth(), d.getDate());
- const diff=(dt.getDay()+1)%7; // السبت = 0
+ const diff=(dt.getDay()+1)%7;
  dt.setDate(dt.getDate()-diff);
  return dt;
 }
@@ -251,9 +299,50 @@ const weekKey=()=>{
 };
 
 let suras=[],ayahs=[],words=[],curIdx=0,errors=0,status=load('status',{}),loadId=0;
-let currentUser=null, syncTimer=null;
+let currentUser=null, syncTimer=null, admFeedbackCache=[];
 
 const isAdmin = () => currentUser && currentUser.email && currentUser.email.toLowerCase() === ADMIN_EMAIL.trim().toLowerCase();
+
+/* تحميل الإعلان العام */
+async function loadSiteBanner(){
+ try{
+  const snap=await getDoc(doc(db,'config','banner'));
+  if(snap.exists()){
+   const { text, active } = snap.data();
+   if(active && text){
+    $('siteBannerText').textContent=text;
+    $('siteBanner').hidden=false;
+    $('admBannerInput').value=text;
+    return;
+   }
+  }
+  $('siteBanner').hidden=true;
+ }catch{}
+}
+$('siteBannerClose').onclick=()=>$('siteBanner').hidden=true;
+
+$('admBannerSave').onclick=async()=>{
+ if(!isAdmin())return;
+ const text=$('admBannerInput').value.trim();
+ if(!text)return;
+ $('admBannerSave').disabled=true;
+ try{
+  await setDoc(doc(db,'config','banner'),{ text, active:true, updatedAt:serverTimestamp() });
+  $('siteBannerText').textContent=text;
+  $('siteBanner').hidden=false;
+  $('admBannerStatus').textContent='تم نشر الإعلان لكل المستخدمين ✓';
+ }catch{ $('admBannerStatus').textContent='تعذر النشر.'; }
+ finally{ $('admBannerSave').disabled=false; }
+};
+$('admBannerClear').onclick=async()=>{
+ if(!isAdmin())return;
+ try{
+  await setDoc(doc(db,'config','banner'),{ text:'', active:false, updatedAt:serverTimestamp() });
+  $('siteBanner').hidden=true;
+  $('admBannerInput').value='';
+  $('admBannerStatus').textContent='تم إخفاء الإعلان.';
+ }catch{}
+};
 
 function calcMyPoints(){
  const d=load('weekly_pts',{week:weekKey(),words:0});
@@ -287,11 +376,8 @@ async function syncUserToCloud(){
 }
 
 $('btnLogin').onclick=async()=>{
- try{
-  await signInWithPopup(auth, provider);
- }catch(e){
-  $('msg').textContent='تعذر تسجيل الدخول: '+(e.code||'خطأ غير معروف');
- }
+ try{ await signInWithPopup(auth, provider); }
+ catch(e){ $('msg').textContent='تعذر تسجيل الدخول: '+(e.code||'خطأ غير معروف'); }
 };
 $('btnLogout').onclick=()=>signOut(auth);
 
@@ -326,59 +412,170 @@ onAuthStateChanged(auth, async user=>{
   $('userBox').hidden=true;
  }
  if(!$('board').hidden)renderLeaderboard();
- if(!$('admin').hidden && isAdmin())loadAdminFeedback();
+ if(!$('admin').hidden && isAdmin())loadAdminAll();
 });
+
+async function loadAdminAll(){
+ if(!isAdmin())return;
+ await Promise.all([loadAdminUsers(), loadAdminFeedback()]);
+}
+
+async function loadAdminUsers(){
+ $('admUsers').innerHTML='<div style="text-align:center;color:var(--mut)">جارٍ تحميل المستخدمين...</div>';
+ try{
+  const snap=await getDocs(query(collection(db,'users'), orderBy('totalPts','desc'), limit(100)));
+  let totalSuras=0;
+  const nodes=[];
+  snap.forEach(docSnap=>{
+   const d=docSnap.data();
+   const w=(d.week===weekKey())?(d.wordsWeek||0):0;
+   const sr=d.doneSuras||0;
+   totalSuras+=sr;
+   const row=document.createElement('div'); row.className='adm-user';
+   const info=document.createElement('div');
+   const nm=document.createElement('strong'); nm.textContent=(d.name||'قارئ')+(d.banned?' (محظور من الترتيب)':'');
+   const sub=document.createElement('div'); sub.style.cssText='font-size:.8rem;color:var(--mut)';
+   sub.textContent=`نقاط الأسبوع: ${w} | سور محفوظة: ${sr} | الإجمالي: ${w+sr*100}`;
+   info.append(nm,sub);
+
+   const acts=document.createElement('div'); acts.className='adm-actions'; acts.style.marginTop='0';
+   const bReset=document.createElement('button'); bReset.textContent='تصفير الأسبوع';
+   bReset.onclick=async()=>{
+    if(!confirm(`تصفير نقاط الأسبوع للمستخدم "${d.name}"؟`))return;
+    try{await updateDoc(doc(db,'users',docSnap.id),{wordsWeek:0,totalPts:sr*100});loadAdminUsers();}catch{alert('تعذر التحديث.');}
+   };
+   const bBan=document.createElement('button'); bBan.textContent=d.banned?'فك الحظر':'حظر من الترتيب';
+   bBan.onclick=async()=>{
+    try{await updateDoc(doc(db,'users',docSnap.id),{banned:!d.banned});loadAdminUsers();}catch{alert('تعذر التحديث.');}
+   };
+   const bDel=document.createElement('button'); bDel.textContent='🗑️ حذف';
+   bDel.onclick=async()=>{
+    if(!confirm(`حذف حساب "${d.name}" من قاعدة البيانات؟`))return;
+    try{await deleteDoc(doc(db,'users',docSnap.id));loadAdminUsers();}catch{alert('تعذر الحذف.');}
+   };
+   acts.append(bReset,bBan,bDel);
+   row.append(info,acts);
+   nodes.push(row);
+  });
+  $('stUsers').textContent=snap.size;
+  $('stSuras').textContent=totalSuras;
+  $('admUsers').replaceChildren(...(nodes.length?nodes:[document.createTextNode('لا يوجد مستخدمون مسجلون بعد.')]));
+ }catch{
+  $('admUsers').innerHTML='<div style="text-align:center;color:var(--bad)">تعذر تحميل المستخدمين.</div>';
+ }
+}
+
+$('admResetWeek').onclick=async()=>{
+ if(!isAdmin() || !confirm('هل أنت متأكد من تصفير نقاط الأسبوع لكل المستخدمين؟'))return;
+ $('admResetWeek').disabled=true;
+ try{
+  const snap=await getDocs(collection(db,'users'));
+  const jobs=[];
+  snap.forEach(docSnap=>{
+   const d=docSnap.data();
+   jobs.push(updateDoc(doc(db,'users',docSnap.id),{wordsWeek:0, totalPts:(d.doneSuras||0)*100, week:weekKey()}));
+  });
+  await Promise.all(jobs);
+  save('weekly_pts',{week:weekKey(),words:0});
+  await loadAdminUsers();
+  alert('تم تصفير نقاط الأسبوع للجميع ✓');
+ }catch{ alert('حدث خطأ أثناء التصفير.'); }
+ finally{ $('admResetWeek').disabled=false; }
+};
+
+function renderAdminFeedback(){
+ const filter=$('admFbFilter').value;
+ const list=admFeedbackCache.filter(x=>{
+  if(filter==='new')return !x.data.reviewed;
+  if(filter==='reviewed')return !!x.data.reviewed;
+  return true;
+ });
+ if(!list.length){
+  $('admList').innerHTML='<div style="text-align:center;color:var(--mut)">لا توجد رسائل مطابقة.</div>';
+  return;
+ }
+ $('admList').replaceChildren(...list.map(({id,data:d})=>{
+  const card=document.createElement('div'); card.className='adm-card'+(d.reviewed?' reviewed':'');
+  const head=document.createElement('div'); head.className='adm-head';
+  const info=document.createElement('div');
+  const nm=document.createElement('strong'); nm.textContent=d.name||'مستخدم';
+  info.append(nm);
+  if(d.reviewed){
+   const b=document.createElement('span'); b.className='qbadge'; b.style.marginInlineStart='6px'; b.textContent='تمت المراجعة ✓';
+   info.append(b);
+  }
+  if(d.email){
+   const em=document.createElement('span'); em.style.cssText='color:var(--mut);font-size:.8rem;margin-inline-start:6px';
+   em.textContent=`(${d.email})`; info.append(em);
+  }
+  if(d.createdAt?.toDate){
+   const dt=document.createElement('div'); dt.style.cssText='color:var(--mut);font-size:.78rem';
+   dt.textContent=d.createdAt.toDate().toLocaleString('ar-EG'); info.append(dt);
+  }
+  head.append(info);
+  card.append(head);
+  if(d.audioBase64){
+   const au=document.createElement('audio'); au.controls=true; au.src=d.audioBase64;
+   card.append(au);
+  }else if(d.text){
+   const p=document.createElement('p'); p.style.margin='4px 0 0'; p.textContent=d.text;
+   card.append(p);
+  }
+  const acts=document.createElement('div'); acts.className='adm-actions';
+  const bRev=document.createElement('button');
+  bRev.textContent=d.reviewed?'إلغاء علامة المراجعة':'✓ تمت المراجعة';
+  bRev.onclick=async()=>{
+   try{
+    await updateDoc(doc(db,'feedback',id),{reviewed:!d.reviewed});
+    d.reviewed=!d.reviewed;
+    updateFbCounters();
+    renderAdminFeedback();
+   }catch{alert('تعذر التحديث.');}
+  };
+  acts.append(bRev);
+  if(d.email){
+   const reply=document.createElement('a');
+   reply.href=`mailto:${encodeURIComponent(d.email)}?subject=${encodeURIComponent('بخصوص رسالتك في موقع مُرتِّل')}`;
+   reply.textContent='✉️ رد عبر الإيميل';
+   acts.append(reply);
+  }
+  const del=document.createElement('button'); del.textContent='🗑️ حذف';
+  del.onclick=async()=>{
+   if(!confirm('حذف هذه الرسالة نهائياً؟'))return;
+   del.disabled=true;
+   try{
+    await deleteDoc(doc(db,'feedback',id));
+    admFeedbackCache=admFeedbackCache.filter(x=>x.id!==id);
+    updateFbCounters();
+    renderAdminFeedback();
+   }catch{del.disabled=false;alert('تعذر الحذف.');}
+  };
+  acts.append(del);
+  card.append(acts);
+  return card;
+ }));
+}
+
+function updateFbCounters(){
+ $('stFbAll').textContent=admFeedbackCache.length;
+ $('stFbNew').textContent=admFeedbackCache.filter(x=>!x.data.reviewed).length;
+}
 
 async function loadAdminFeedback(){
  if(!isAdmin())return;
  $('admList').innerHTML='<div style="text-align:center;color:var(--mut)">جارٍ تحميل الفويس نوتس...</div>';
  try{
-  const q=query(collection(db,'feedback'), orderBy('createdAt','desc'), limit(50));
-  const snap=await getDocs(q);
-  if(snap.empty){
-   $('admList').innerHTML='<div style="text-align:center;color:var(--mut)">لا توجد رسائل أو فويس نوتس بعد.</div>';
-   return;
-  }
-  const cards=[];
-  snap.forEach(docSnap=>{
-   const d=docSnap.data();
-   const card=document.createElement('div'); card.className='adm-card';
-   const head=document.createElement('div'); head.className='adm-head';
-   const info=document.createElement('div');
-   const nm=document.createElement('strong'); nm.textContent=d.name||'مستخدم';
-   info.append(nm);
-   if(d.email){
-    const em=document.createElement('span'); em.style.cssText='color:var(--mut);font-size:.8rem;margin-inline-start:6px';
-    em.textContent=`(${d.email})`; info.append(em);
-   }
-   if(d.createdAt?.toDate){
-    const dt=document.createElement('div'); dt.style.cssText='color:var(--mut);font-size:.78rem';
-    dt.textContent=d.createdAt.toDate().toLocaleString('ar-EG'); info.append(dt);
-   }
-   const del=document.createElement('button'); del.textContent='🗑️ حذف'; del.style.cssText='font-size:.8rem;padding:4px 10px';
-   del.onclick=async()=>{
-    if(!confirm('حذف هذه الرسالة نهائياً؟'))return;
-    del.disabled=true;
-    try{await deleteDoc(doc(db,'feedback',docSnap.id));card.remove();}
-    catch{del.disabled=false;alert('تعذر الحذف.');}
-   };
-   head.append(info,del);
-   card.append(head);
-   if(d.audioBase64){
-    const au=document.createElement('audio'); au.controls=true; au.src=d.audioBase64;
-    card.append(au);
-   }else if(d.text){
-    const p=document.createElement('p'); p.style.margin='4px 0 0'; p.textContent=d.text;
-    card.append(p);
-   }
-   cards.push(card);
-  });
-  $('admList').replaceChildren(...cards);
- }catch(e){
+  const snap=await getDocs(query(collection(db,'feedback'), orderBy('createdAt','desc'), limit(50)));
+  admFeedbackCache=[];
+  snap.forEach(docSnap=>admFeedbackCache.push({id:docSnap.id, data:docSnap.data()}));
+  updateFbCounters();
+  renderAdminFeedback();
+ }catch{
   $('admList').innerHTML='<div style="text-align:center;color:var(--bad)">تعذر تحميل الرسائل. تأكد من صلاحيات Firestore.</div>';
  }
 }
-$('admRefresh').onclick=loadAdminFeedback;
+$('admRefresh').onclick=loadAdminAll;
+$('admFbFilter').onchange=renderAdminFeedback;
 
 function getWeekWords(){
  const d=load('weekly_pts',{week:weekKey(),words:0});
@@ -396,11 +593,11 @@ async function renderLeaderboard(){
  $('lbDate').textContent='أسبوع '+ws.toLocaleDateString('ar-EG',{day:'numeric',month:'long'});
  $('lbList').innerHTML='<div style="text-align:center;color:var(--mut)">جارٍ تحميل الترتيب...</div>';
  try{
-  const q=query(collection(db,'users'), orderBy('totalPts','desc'), limit(20));
-  const snap=await getDocs(q);
+  const snap=await getDocs(query(collection(db,'users'), orderBy('totalPts','desc'), limit(30)));
   const rows=[];
   snap.forEach(docSnap=>{
    const d=docSnap.data();
+   if(d.banned)return;
    const w=(d.week===weekKey())?(d.wordsWeek||0):0;
    const pts=w + (d.doneSuras||0)*100;
    rows.push({uid:d.uid, name:d.name||'قارئ', photo:d.photo||'', pts, me:currentUser&&d.uid===currentUser.uid});
@@ -422,7 +619,7 @@ async function renderLeaderboard(){
    row.append(rk,nm,pt);
    return row;
   }));
- }catch(e){
+ }catch{
   $('lbList').innerHTML='<div style="text-align:center;color:var(--bad)">تعذر تحميل الترتيب. تأكد من تفعيل Firestore في لوحة التحكم.</div>';
  }
 }
@@ -846,7 +1043,7 @@ $('fbRec').onclick=async()=>{
    $('fbTimer').textContent=`${m}:${s}`;
    if(fbSec>=60)stopFbRecording();
   },1000);
- }catch(e){
+ }catch{
   $('fbStatus').style.color='var(--bad)';
   $('fbStatus').textContent='تعذر تشغيل المايك للتسجيل. اسمح بإذن المايك.';
  }
@@ -872,12 +1069,13 @@ $('fbSend').onclick=async()=>{
    email: currentUser?.email||null,
    audioBase64: fbAudioBase64,
    durationSec: fbSec,
+   reviewed: false,
    createdAt: serverTimestamp()
   });
   $('fbStatus').style.color='var(--ok)';
   $('fbStatus').textContent='وصل الفويس نوت لـ م. معاذ بنجاح ✓';
   clearFbAudio();
- }catch(e){
+ }catch{
   $('fbStatus').style.color='var(--bad)';
   $('fbStatus').textContent='تعذر الإرسال، تأكد من تفعيل Firestore.';
  }finally{
@@ -895,7 +1093,7 @@ function tab(id){
  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===id));
  if(id==='azkar')azkar();
  if(id==='board')renderLeaderboard();
- if(id==='admin' && isAdmin())loadAdminFeedback();
+ if(id==='admin' && isAdmin())loadAdminAll();
 }
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
 ['am','pm'].forEach(t=>$(t).onclick=()=>{time=t;$('am').classList.toggle('on',t==='am');$('pm').classList.toggle('on',t==='pm');azkar()});
@@ -923,6 +1121,7 @@ if('serviceWorker' in navigator){
 }
 
 (async function init(){
+ loadSiteBanner();
  try{
   suras=await get('/surah');
   suras.forEach(s=>$('sura').add(new Option(`${s.number}. ${s.name}`,s.number)));
