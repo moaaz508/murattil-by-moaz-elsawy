@@ -118,7 +118,7 @@ dialog{background:var(--card);color:var(--ink);border:1px solid var(--gold);bord
    <option value="ar.husary">الحصري</option>
    <option value="ar.minshawi">المنشاوي</option>
    <option value="ar.alafasy">العفاسي</option>
-   <option value="ar.yasseraldossari">ياسر الدوسري (المفضل لقلب معاذ ❤️)</option>
+   <option value="yasser_dossari">ياسر الدوسري (المفضل لقلب معاذ ❤️)</option>
   </select>
   <select id="status" aria-label="حالة الحفظ"></select>
  </div>
@@ -214,7 +214,6 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, addDoc, getDocs, query, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-/* 👇 ضع إيميلك الحقيقي هنا عشان تبويب الإدارة يظهرلك أنت بس */
 const ADMIN_EMAIL = "202601176@pua.edu.eg";
 
 const firebaseConfig = {
@@ -238,6 +237,7 @@ const save=(k,v)=>{try{localStorage.setItem('mrt_'+k,JSON.stringify(v))}catch{}}
 const get=async p=>{const r=await fetch(API+p);if(!r.ok)throw Error(r.status);return (await r.json()).data};
 const STATES=['لم يبدأ','جاري الحفظ','تم الحفظ'];
 const todayKey=()=>new Date().toISOString().slice(0,10);
+const pad3=x=>String(x).padStart(3,'0');
 
 let suras=[],ayahs=[],words=[],curIdx=0,errors=0,status=load('status',{}),loadId=0;
 let currentUser=null, syncTimer=null;
@@ -520,8 +520,10 @@ async function openSura(n){
  $('sura').value=n;$('status').value=status[n]||0;
  $('q').value='';$('qClear').hidden=true;$('qRes').hidden=true;
  $('page').textContent='جارٍ التحميل…';$('msg').textContent='';ayahs=[];words=[];
+ const rec=$('reciter').value;
+ const isDossari=rec==='yasser_dossari';
  try{
-  const [text,taf,aud]=await get(`/surah/${n}/editions/quran-uthmani,ar.muyassar,${$('reciter').value}`);
+  const [text,taf,aud]=await get(`/surah/${n}/editions/quran-uthmani,ar.muyassar,${isDossari?'ar.alafasy':rec}`);
   if(id!==loadId)return;
   $('page').textContent='';
   ayahs=text.ayahs.map((a,i)=>{
@@ -541,7 +543,8 @@ async function openSura(n){
     box,first,n:a.numberInSurah,raw:rawText,
     clean:clean(rawText),
     altClean:clean(rawText.replace(/و\u0670/g,'ا').replace(/و\u064E?\u0670/g,'ا').replace(/و(?=[ةه])/g,'ا')),
-    tafsir:taf.ayahs[i].text,audio:aud.ayahs[i].audio
+    tafsir:taf.ayahs[i].text,
+    audio:isDossari?`https://everyayah.com/data/Yasser_Ad-Dussary_128kbps/${pad3(n)}${pad3(a.numberInSurah)}.mp3`:aud.ayahs[i].audio
    };
   });
   reset(0);
