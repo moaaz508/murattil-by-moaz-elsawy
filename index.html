@@ -56,10 +56,14 @@ h1{margin:0;font-size:1.5rem;color:var(--acc);line-height:1.2}
 .lb-name img{width:28px;height:28px;border-radius:50%;object-fit:cover}
 .lb-pts{font-weight:700;color:var(--acc)}
 .fb-btn{position:fixed;inset-inline-start:14px;bottom:145px;z-index:40;background:var(--acc);color:var(--bg);border:1px solid var(--gold);border-radius:99px;padding:8px 14px;font-size:.88rem;font-weight:700;box-shadow:0 4px 16px rgba(0,0,0,.18)}
-.fb-box{position:fixed;inset-inline-start:14px;bottom:195px;z-index:41;width:min(310px,90vw);background:var(--card);border:2px solid var(--gold);border-radius:16px;padding:14px;box-shadow:0 8px 30px rgba(0,0,0,.22)}
+.fb-box{position:fixed;inset-inline-start:14px;bottom:195px;z-index:41;width:min(320px,92vw);background:var(--card);border:2px solid var(--gold);border-radius:16px;padding:14px;box-shadow:0 8px 30px rgba(0,0,0,.22)}
 .fb-box h3{margin:0 0 8px;font-size:1rem;color:var(--acc)}
 .fb-box input,.fb-box textarea{width:100%;margin-bottom:8px;background:var(--bg);font-size:.9rem}
-.fb-box textarea{min-height:85px;resize:vertical}
+.fb-box textarea{min-height:75px;resize:vertical}
+.voice-row{display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.rec-on{background:var(--bad)!important;border-color:var(--bad)!important;color:#fff!important;animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.65}}
+#fbAudioPrev{width:100%;height:34px;margin-bottom:8px}
 #dock{position:fixed;bottom:0;inset-inline:0;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--gold);padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -4px 20px rgba(0,0,0,.08);z-index:30}
 #dock .row{justify-content:center;margin:4px}
 #heard{font-size:.95rem;color:var(--acc);text-align:center;min-height:1.5em;background:var(--bg);border:1px dashed var(--line);border-radius:8px;padding:4px 10px;max-width:600px;margin:4px auto}
@@ -146,12 +150,18 @@ dialog{background:var(--card);color:var(--ink);border:1px solid var(--gold);bord
 <div class="sig">صُنع بحب وإتقان بواسطة <strong>م. معاذ الصاوي</strong> © 2027</div>
 </main>
 
-<!-- صندوق الملاحظات والإبلاغ عن المشاكل -->
+<!-- صندوق الملاحظات والإبلاغ عن المشاكل (كتابة + فويس نوت) -->
 <button id="fbToggle" class="fb-btn">📩 إبلاغ عن مشكلة</button>
 <div id="fbPanel" class="fb-box" hidden>
  <h3>واجهتك مشكلة أو عندك اقتراح؟</h3>
  <input id="fbName" placeholder="اسمك (اختياري)">
- <textarea id="fbText" placeholder="اكتب المشكلة أو الملاحظة هنا وهتوصل لـ م. معاذ مباشرةً..."></textarea>
+ <textarea id="fbText" placeholder="اكتب المشكلة أو سجل فويس نوت تحت..."></textarea>
+ <div class="voice-row">
+  <button id="fbRec" type="button" style="flex:1;font-size:.86rem">🎙️ تسجيل فويس نوت</button>
+  <span id="fbTimer" style="font-size:.82rem;color:var(--mut)" hidden>00:00</span>
+  <button id="fbDelAudio" type="button" title="حذف التسجيل" style="padding:4px 10px" hidden>🗑️</button>
+ </div>
+ <audio id="fbAudioPrev" controls hidden></audio>
  <div class="row" style="margin:0">
   <button id="fbSend" class="pri" style="flex:1">إرسال</button>
   <button id="fbClose">إغلاق</button>
@@ -339,7 +349,6 @@ function forms(t){
  return new Set([a,b,c,d,b.replace(/الرحمان/g,'الرحمن'),c.replace(/الربوا/g,'الربا'),a.replace(/هولاء/g,'هاولاء')]);
 }
 
-/* حساب مسافة التشابه (Levenshtein) للتغاضي عن أخطاء المايك البسيطة مثل منهما <-> منها */
 function editDist(a,b){
  if(a===b)return 0;
  const m=a.length,n=b.length;
@@ -516,12 +525,10 @@ function checkWord(spoken){
  if(curIdx>=words.length)return false;
  const s=clean(spoken);if(!s)return true;
  const w=words[curIdx];
- /* 1. مطابقة ذكية (تقبل فروق المايك البسيطة) */
  if(isMatch(w, s)){
   markOk(w);
   return true;
  }
- /* 2. Lookahead: لو المايك فوّت الكلمة دي وسمع الكلمة اللي بعدها صح، اتخطاها تلقائي وكمل */
  if(curIdx+1 < words.length && isMatch(words[curIdx+1], s)){
   w.el.classList.remove('bad','cur');
   w.el.classList.add('skip');
@@ -659,24 +666,110 @@ async function azkar(){
  }));
 }
 
+/* صندوق الملاحظات مع تسجيل فويس نوت (حتى 60 ثانية - مجاني داخل Firestore) */
+let fbRecorder=null, fbChunks=[], fbStream=null, fbAudioBase64=null, fbSec=0, fbTimerId=null;
+
+function clearFbAudio(){
+ fbAudioBase64=null;
+ fbChunks=[];
+ if($('fbAudioPrev').src){URL.revokeObjectURL($('fbAudioPrev').src);$('fbAudioPrev').removeAttribute('src')}
+ $('fbAudioPrev').hidden=true;
+ $('fbDelAudio').hidden=true;
+ $('fbTimer').hidden=true;
+ $('fbRec').textContent='🎙️ تسجيل فويس نوت';
+ $('fbRec').classList.remove('rec-on');
+}
+
+function stopFbRecording(){
+ clearInterval(fbTimerId);
+ if(fbRecorder && fbRecorder.state==='recording'){fbRecorder.stop()}
+ if(fbStream){fbStream.getTracks().forEach(t=>t.stop());fbStream=null}
+ $('fbRec').classList.remove('rec-on');
+ $('fbRec').textContent='🎙️ إعادة التسجيل';
+}
+
+$('fbRec').onclick=async()=>{
+ if(fbRecorder && fbRecorder.state==='recording'){
+  stopFbRecording();
+  return;
+ }
+ stopMic(); stopAudio();
+ $('fbStatus').textContent='';
+ if(!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder){
+  $('fbStatus').style.color='var(--bad)';
+  $('fbStatus').textContent='متصفحك لا يدعم تسجيل الصوت.';
+  return;
+ }
+ try{
+  fbStream=await navigator.mediaDevices.getUserMedia({audio:true});
+  fbChunks=[];
+  const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus'
+             : MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : '';
+  const opts = mime ? {mimeType:mime, audioBitsPerSecond:24000} : {audioBitsPerSecond:24000};
+  fbRecorder=new MediaRecorder(fbStream, opts);
+  fbRecorder.ondataavailable=e=>{if(e.data.size>0)fbChunks.push(e.data)};
+  fbRecorder.onstop=()=>{
+   const blob=new Blob(fbChunks, {type: fbRecorder.mimeType || 'audio/webm'});
+   if(blob.size > 680000){
+    clearFbAudio();
+    $('fbStatus').style.color='var(--bad)';
+    $('fbStatus').textContent='التسجيل طويل جداً، حاول تسجيل فويس أقصر (أقل من دقيقة).';
+    return;
+   }
+   $('fbAudioPrev').src=URL.createObjectURL(blob);
+   $('fbAudioPrev').hidden=false;
+   $('fbDelAudio').hidden=false;
+   const reader=new FileReader();
+   reader.onloadend=()=>{fbAudioBase64=reader.result};
+   reader.readAsDataURL(blob);
+  };
+  fbRecorder.start();
+  fbSec=0;
+  $('fbTimer').textContent='00:00';
+  $('fbTimer').hidden=false;
+  $('fbRec').textContent='⏹ إيقاف التسجيل';
+  $('fbRec').classList.add('rec-on');
+  fbTimerId=setInterval(()=>{
+   fbSec++;
+   const m=String(Math.floor(fbSec/60)).padStart(2,'0');
+   const s=String(fbSec%60).padStart(2,'0');
+   $('fbTimer').textContent=`${m}:${s}`;
+   if(fbSec>=60)stopFbRecording();
+  },1000);
+ }catch(e){
+  $('fbStatus').style.color='var(--bad)';
+  $('fbStatus').textContent='تعذر تشغيل المايك للتسجيل. اسمح بإذن المايك.';
+ }
+};
+
+$('fbDelAudio').onclick=()=>{clearFbAudio();$('fbStatus').textContent=''};
 $('fbToggle').onclick=()=>{$('fbPanel').hidden=!$('fbPanel').hidden;$('fbStatus').textContent=''};
-$('fbClose').onclick=()=>{$('fbPanel').hidden=true};
+$('fbClose').onclick=()=>{stopFbRecording();$('fbPanel').hidden=true};
+
 $('fbSend').onclick=async()=>{
+ if(fbRecorder && fbRecorder.state==='recording')stopFbRecording();
  const text=$('fbText').value.trim();
  const name=$('fbName').value.trim()||(currentUser?.displayName)||'مستخدم';
- if(!text){$('fbStatus').style.color='var(--bad)';$('fbStatus').textContent='اكتب رسالتك أولاً.';return}
+ if(!text && !fbAudioBase64){
+  $('fbStatus').style.color='var(--bad)';
+  $('fbStatus').textContent='اكتب رسالتك أو سجّل فويس نوت أولاً.';
+  return;
+ }
  $('fbSend').disabled=true;
  try{
   await addDoc(collection(db,'feedback'),{
    name,
    uid: currentUser?.uid||null,
    email: currentUser?.email||null,
-   text,
+   text: text || '(فويس نوت بدون نص)',
+   audioBase64: fbAudioBase64 || null,
+   durationSec: fbAudioBase64 ? fbSec : 0,
    createdAt: serverTimestamp()
   });
   $('fbStatus').style.color='var(--ok)';
   $('fbStatus').textContent='وصلت رسالتك لـ م. معاذ بنجاح ✓';
   $('fbText').value='';
+  clearFbAudio();
  }catch(e){
   $('fbStatus').style.color='var(--bad)';
   $('fbStatus').textContent='تعذر الإرسال، تأكد من تفعيل Firestore.';
