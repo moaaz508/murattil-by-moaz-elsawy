@@ -55,15 +55,19 @@ h1{margin:0;font-size:1.5rem;color:var(--acc);line-height:1.2}
 .lb-name{flex:1;display:flex;align-items:center;gap:8px}
 .lb-name img{width:28px;height:28px;border-radius:50%;object-fit:cover}
 .lb-pts{font-weight:700;color:var(--acc)}
+.adm-card{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--bg)}
+.adm-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:.88rem;margin-bottom:8px}
+.adm-head strong{color:var(--acc)}
+.adm-card audio{width:100%;height:36px;margin-top:4px}
 .fb-btn{position:fixed;inset-inline-start:14px;bottom:145px;z-index:40;background:var(--acc);color:var(--bg);border:1px solid var(--gold);border-radius:99px;padding:8px 14px;font-size:.88rem;font-weight:700;box-shadow:0 4px 16px rgba(0,0,0,.18)}
 .fb-box{position:fixed;inset-inline-start:14px;bottom:195px;z-index:41;width:min(320px,92vw);background:var(--card);border:2px solid var(--gold);border-radius:16px;padding:14px;box-shadow:0 8px 30px rgba(0,0,0,.22)}
-.fb-box h3{margin:0 0 8px;font-size:1rem;color:var(--acc)}
-.fb-box input,.fb-box textarea{width:100%;margin-bottom:8px;background:var(--bg);font-size:.9rem}
-.fb-box textarea{min-height:75px;resize:vertical}
-.voice-row{display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.fb-box h3{margin:0 0 6px;font-size:1rem;color:var(--acc)}
+.fb-box p{margin:0 0 10px;font-size:.83rem;color:var(--mut)}
+.fb-box input{width:100%;margin-bottom:10px;background:var(--bg);font-size:.9rem}
+.voice-row{display:flex;align-items:center;gap:6px;margin-bottom:10px;flex-wrap:wrap}
 .rec-on{background:var(--bad)!important;border-color:var(--bad)!important;color:#fff!important;animation:pulse 1.2s infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.65}}
-#fbAudioPrev{width:100%;height:34px;margin-bottom:8px}
+#fbAudioPrev{width:100%;height:36px;margin-bottom:10px}
 #dock{position:fixed;bottom:0;inset-inline:0;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--gold);padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -4px 20px rgba(0,0,0,.08);z-index:30}
 #dock .row{justify-content:center;margin:4px}
 #heard{font-size:.95rem;color:var(--acc);text-align:center;min-height:1.5em;background:var(--bg);border:1px dashed var(--line);border-radius:8px;padding:4px 10px;max-width:600px;margin:4px auto}
@@ -100,6 +104,7 @@ dialog{background:var(--card);color:var(--ink);border:1px solid var(--gold);bord
   <button data-tab="track">متتبع الحفظ</button>
   <button data-tab="board">🏆 لوحة الشرف</button>
   <button data-tab="azkar">الأذكار والسبحة</button>
+  <button data-tab="admin" id="adminTabBtn" hidden style="border-color:var(--gold);color:var(--gold)">🛡️ الإدارة</button>
  </nav>
 </header>
 <main>
@@ -147,23 +152,35 @@ dialog{background:var(--card);color:var(--ink);border:1px solid var(--gold);bord
  <div class="row"><button id="am" class="on">أذكار الصباح</button><button id="pm">أذكار المساء</button></div>
  <div id="zk"></div>
 </section>
+
+<!-- تبويب الأدمن السري (يظهر فقط لإيميلك) -->
+<section id="admin" hidden>
+ <div class="box">
+  <div class="row" style="justify-content:space-between;margin-bottom:8px">
+   <h2 style="margin:0;font-size:1.25rem;color:var(--acc)">🛡️ رسائل وفويس نوت المستخدمين</h2>
+   <button id="admRefresh" type="button" style="font-size:.85rem">🔄 تحديث</button>
+  </div>
+  <div id="admList"><div style="text-align:center;color:var(--mut)">جارٍ التحميل...</div></div>
+ </div>
+</section>
+
 <div class="sig">صُنع بحب وإتقان بواسطة <strong>م. معاذ الصاوي</strong> © 2027</div>
 </main>
 
-<!-- صندوق الملاحظات والإبلاغ عن المشاكل (كتابة + فويس نوت) -->
-<button id="fbToggle" class="fb-btn">📩 إبلاغ عن مشكلة</button>
+<!-- صندوق الإبلاغ عن مشكلة (فويس نوت فقط) -->
+<button id="fbToggle" class="fb-btn">🎙️ إبلاغ عن مشكلة</button>
 <div id="fbPanel" class="fb-box" hidden>
  <h3>واجهتك مشكلة أو عندك اقتراح؟</h3>
+ <p>سجّل فويس نوت (لحد 60 ثانية) وهيوصل لـ م. معاذ مباشرةً.</p>
  <input id="fbName" placeholder="اسمك (اختياري)">
- <textarea id="fbText" placeholder="اكتب المشكلة أو سجل فويس نوت تحت..."></textarea>
  <div class="voice-row">
-  <button id="fbRec" type="button" style="flex:1;font-size:.86rem">🎙️ تسجيل فويس نوت</button>
-  <span id="fbTimer" style="font-size:.82rem;color:var(--mut)" hidden>00:00</span>
-  <button id="fbDelAudio" type="button" title="حذف التسجيل" style="padding:4px 10px" hidden>🗑️</button>
+  <button id="fbRec" type="button" style="flex:1;font-size:.9rem;padding:10px">🎙️ ابدأ تسجيل الفويس</button>
+  <span id="fbTimer" style="font-size:.85rem;color:var(--mut)" hidden>00:00</span>
+  <button id="fbDelAudio" type="button" title="حذف التسجيل" style="padding:8px 10px" hidden>🗑️</button>
  </div>
  <audio id="fbAudioPrev" controls hidden></audio>
  <div class="row" style="margin:0">
-  <button id="fbSend" class="pri" style="flex:1">إرسال</button>
+  <button id="fbSend" class="pri" style="flex:1">إرسال الفويس</button>
   <button id="fbClose">إغلاق</button>
  </div>
  <div id="fbStatus" style="font-size:.82rem;margin-top:6px;color:var(--ok)"></div>
@@ -184,7 +201,10 @@ dialog{background:var(--card);color:var(--ink);border:1px solid var(--gold);bord
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, collection, addDoc, getDocs, query, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, addDoc, getDocs, query, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* 👇 ضع إيميلك الحقيقي هنا عشان تبويب الإدارة يظهرلك أنت بس */
+const ADMIN_EMAIL = "202601176@pua.edu.eg";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDGEJp0ZzHO_nx-ZKgo9du0_CxY9rgLA2w",
@@ -210,6 +230,8 @@ const todayKey=()=>new Date().toISOString().slice(0,10);
 
 let suras=[],ayahs=[],words=[],curIdx=0,errors=0,status=load('status',{}),loadId=0;
 let currentUser=null, syncTimer=null;
+
+const isAdmin = () => currentUser && currentUser.email && currentUser.email.toLowerCase() === ADMIN_EMAIL.trim().toLowerCase();
 
 function calcMyPoints(){
  const d=load('daily_pts',{date:todayKey(),words:0});
@@ -253,6 +275,8 @@ $('btnLogout').onclick=()=>signOut(auth);
 
 onAuthStateChanged(auth, async user=>{
  currentUser=user;
+ $('adminTabBtn').hidden = !isAdmin();
+ if(!isAdmin() && !$('admin').hidden) tab('read');
  if(user){
   $('btnLogin').hidden=true;
   $('userBox').hidden=false;
@@ -280,7 +304,59 @@ onAuthStateChanged(auth, async user=>{
   $('userBox').hidden=true;
  }
  if(!$('board').hidden)renderLeaderboard();
+ if(!$('admin').hidden && isAdmin())loadAdminFeedback();
 });
+
+async function loadAdminFeedback(){
+ if(!isAdmin())return;
+ $('admList').innerHTML='<div style="text-align:center;color:var(--mut)">جارٍ تحميل الفويس نوتس...</div>';
+ try{
+  const q=query(collection(db,'feedback'), orderBy('createdAt','desc'), limit(50));
+  const snap=await getDocs(q);
+  if(snap.empty){
+   $('admList').innerHTML='<div style="text-align:center;color:var(--mut)">لا توجد رسائل أو فويس نوتس بعد.</div>';
+   return;
+  }
+  const cards=[];
+  snap.forEach(docSnap=>{
+   const d=docSnap.data();
+   const card=document.createElement('div'); card.className='adm-card';
+   const head=document.createElement('div'); head.className='adm-head';
+   const info=document.createElement('div');
+   const nm=document.createElement('strong'); nm.textContent=d.name||'مستخدم';
+   info.append(nm);
+   if(d.email){
+    const em=document.createElement('span'); em.style.cssText='color:var(--mut);font-size:.8rem;margin-inline-start:6px';
+    em.textContent=`(${d.email})`; info.append(em);
+   }
+   if(d.createdAt?.toDate){
+    const dt=document.createElement('div'); dt.style.cssText='color:var(--mut);font-size:.78rem';
+    dt.textContent=d.createdAt.toDate().toLocaleString('ar-EG'); info.append(dt);
+   }
+   const del=document.createElement('button'); del.textContent='🗑️ حذف'; del.style.cssText='font-size:.8rem;padding:4px 10px';
+   del.onclick=async()=>{
+    if(!confirm('حذف هذه الرسالة نهائياً؟'))return;
+    del.disabled=true;
+    try{await deleteDoc(doc(db,'feedback',docSnap.id));card.remove();}
+    catch{del.disabled=false;alert('تعذر الحذف.');}
+   };
+   head.append(info,del);
+   card.append(head);
+   if(d.audioBase64){
+    const au=document.createElement('audio'); au.controls=true; au.src=d.audioBase64;
+    card.append(au);
+   }else if(d.text){
+    const p=document.createElement('p'); p.style.margin='4px 0 0'; p.textContent=d.text;
+    card.append(p);
+   }
+   cards.push(card);
+  });
+  $('admList').replaceChildren(...cards);
+ }catch(e){
+  $('admList').innerHTML='<div style="text-align:center;color:var(--bad)">تعذر تحميل الرسائل. تأكد من صلاحيات Firestore.</div>';
+ }
+}
+$('admRefresh').onclick=loadAdminFeedback;
 
 function getTodayWords(){
  const d=load('daily_pts',{date:todayKey(),words:0});
@@ -666,7 +742,7 @@ async function azkar(){
  }));
 }
 
-/* صندوق الملاحظات مع تسجيل فويس نوت (حتى 60 ثانية - مجاني داخل Firestore) */
+/* صندوق الإبلاغ عن مشكلة — فويس نوت فقط */
 let fbRecorder=null, fbChunks=[], fbStream=null, fbAudioBase64=null, fbSec=0, fbTimerId=null;
 
 function clearFbAudio(){
@@ -676,7 +752,7 @@ function clearFbAudio(){
  $('fbAudioPrev').hidden=true;
  $('fbDelAudio').hidden=true;
  $('fbTimer').hidden=true;
- $('fbRec').textContent='🎙️ تسجيل فويس نوت';
+ $('fbRec').textContent='🎙️ ابدأ تسجيل الفويس';
  $('fbRec').classList.remove('rec-on');
 }
 
@@ -748,11 +824,10 @@ $('fbClose').onclick=()=>{stopFbRecording();$('fbPanel').hidden=true};
 
 $('fbSend').onclick=async()=>{
  if(fbRecorder && fbRecorder.state==='recording')stopFbRecording();
- const text=$('fbText').value.trim();
  const name=$('fbName').value.trim()||(currentUser?.displayName)||'مستخدم';
- if(!text && !fbAudioBase64){
+ if(!fbAudioBase64){
   $('fbStatus').style.color='var(--bad)';
-  $('fbStatus').textContent='اكتب رسالتك أو سجّل فويس نوت أولاً.';
+  $('fbStatus').textContent='سجّل فويس نوت أولاً قبل الإرسال.';
   return;
  }
  $('fbSend').disabled=true;
@@ -761,14 +836,12 @@ $('fbSend').onclick=async()=>{
    name,
    uid: currentUser?.uid||null,
    email: currentUser?.email||null,
-   text: text || '(فويس نوت بدون نص)',
-   audioBase64: fbAudioBase64 || null,
-   durationSec: fbAudioBase64 ? fbSec : 0,
+   audioBase64: fbAudioBase64,
+   durationSec: fbSec,
    createdAt: serverTimestamp()
   });
   $('fbStatus').style.color='var(--ok)';
-  $('fbStatus').textContent='وصلت رسالتك لـ م. معاذ بنجاح ✓';
-  $('fbText').value='';
+  $('fbStatus').textContent='وصل الفويس نوت لـ م. معاذ بنجاح ✓';
   clearFbAudio();
  }catch(e){
   $('fbStatus').style.color='var(--bad)';
@@ -783,11 +856,12 @@ $('tas').onclick=()=>{save('tas',++tas);$('tas').textContent=tas};
 $('reset').onclick=()=>{save('tas',tas=0);$('tas').textContent=0};
 function tab(id){
  stopMic();stopAudio();
- ['read','track','board','azkar'].forEach(s=>$(s).hidden=s!==id);
+ ['read','track','board','azkar','admin'].forEach(s=>$(s).hidden=s!==id);
  $('dock').hidden=id!=='read';
  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===id));
  if(id==='azkar')azkar();
  if(id==='board')renderLeaderboard();
+ if(id==='admin' && isAdmin())loadAdminFeedback();
 }
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
 ['am','pm'].forEach(t=>$(t).onclick=()=>{time=t;$('am').classList.toggle('on',t==='am');$('pm').classList.toggle('on',t==='pm');azkar()});
